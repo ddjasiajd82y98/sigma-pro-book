@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sigma Pro Books — Next-Gen Digital Study Vault</title>
+    <meta name="description" content="Sigma Pro Books — Fast, API-powered academic library for CBSE, JEE, NEET, UPSC, SSC, PYQs, and handwritten notes.">
+
+    <!-- Google Fonts: Plus Jakarta Sans, Space Grotesk & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Redesigned Red / Light Blue / Light Black Theme Configuration -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+                        display: ['Space Grotesk', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        midnight: '#14171d',
+                        panel: '#1c212b',
+                        panelSoft: '#242b38',
+                        redGlow: '#ef4444',
+                        skyGlow: '#38bdf8',
+                        paper: '#f4f7fb',
+                    },
+                    animation: {
+                        'card-enter': 'cardEnter 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'pulse-slow': 'pulse 3.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        cardEnter: {
+                            '0%': { opacity: '0', transform: 'translateY(12px) scale(0.985)' },
+                            '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Minimal Helper Styles for Scrollbar & Line Clamping -->
+    <style>
+        html { scroll-behavior: smooth; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .line-clamp-3 {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body class="bg-paper dark:bg-midnight text-slate-800 dark:text-slate-200 font-sans antialiased min-h-screen flex flex-col selection:bg-red-500 selection:text-white transition-colors duration-300 overflow-x-hidden">
+
+    <!-- Ambient Mesh Background (Red & Light Blue Glow over Light Black) -->
+    <div aria-hidden="true" class="fixed inset-0 -z-10 pointer-events-none overflow-hidden">
+        <div class="absolute -top-36 -left-32 w-96 h-96 rounded-full bg-red-500/15 dark:bg-red-500/15 blur-3xl"></div>
+        <div class="absolute top-1/4 -right-32 w-[28rem] h-[28rem] rounded-full bg-sky-400/20 dark:bg-sky-400/12 blur-3xl"></div>
+        <div class="absolute bottom-0 left-1/3 w-80 h-80 rounded-full bg-rose-500/10 dark:bg-sky-500/8 blur-3xl"></div>
+    </div>
+
+    <!-- Top Floating Navigation Bar -->
+    <nav class="sticky top-0 z-40 border-b border-slate-200/80 dark:border-white/10 bg-white/80 dark:bg-midnight/85 backdrop-blur-xl transition-colors">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+
+            <!-- Geometric Sigma (Σ) Prism Logo (Red & Light Blue) -->
+            <a href="#top" id="brandHome" class="flex items-center gap-3 group focus:outline-none shrink-0">
+                <div class="relative w-10 h-10 rounded-2xl bg-gradient-to-br from-red-500 via-rose-500 to-sky-400 p-[1.5px] shadow-lg shadow-red-500/25 group-hover:scale-105 transition-transform">
+                    <div class="w-full h-full rounded-[14.5px] bg-[#14171d] flex items-center justify-center">
+                        <!-- Custom Sigma Vector Mark -->
+                        <svg class="w-6 h-6" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="sigmaGrad" x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+                                    <stop stop-color="#f87171"/>
+                                    <stop offset="1" stop-color="#38bdf8"/>
+                                </linearGradient>
+                            </defs>
+                            <path d="M23.5 8.5H10.2L17.4 16L10.2 23.5H23.5" stroke="url(#sigmaGrad)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="23.5" cy="16" r="2.2" fill="#38bdf8"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="leading-tight">
+                    <div class="font-display text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-1.5">
+                        <span>Sigma<span class="text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-sky-400">Pro</span></span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Digital Study Library</p>
+                </div>
+            </a>
+            <!-- Right Interactive Utility Controls -->
+            <div class="flex items-center gap-2 sm:gap-2.5">
+                <!-- Live Catalog Indicator Pill -->
+                <div id="liveStatusPill" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-white/10 bg-slate-100/80 dark:bg-panel">
+                    <span id="apiStatusDot" class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+                    <span id="apiStatusLabel" class="text-slate-700 dark:text-slate-200">Loading...</span>
+                </div>
+
+                <!-- Saved / Bookmarks Toggle -->
+                <button id="savedToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-white/10 bg-slate-100/80 dark:bg-panel text-slate-700 dark:text-slate-200 hover:border-red-500/60 transition-all">
+                    <svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path>
+                    </svg>
+                    <span class="hidden sm:inline">Saved</span>
+                    <span id="savedCountBadge" class="px-1.5 py-0.5 rounded-md bg-red-500/15 text-red-600 dark:text-red-400 font-mono text-[11px] font-bold">0</span>
+                </button>
+
+                <!-- Light / Dark Theme Switcher -->
+                <button id="themeToggleBtn" type="button" aria-label="Toggle color theme" class="w-9 h-9 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-100/80 dark:bg-panel hover:border-sky-400/60 flex items-center justify-center text-slate-600 dark:text-slate-300 transition-all">
+                    <!-- Sun Icon (shown in dark mode) -->
+                    <svg id="sunIcon" class="w-4 h-4 hidden dark:block text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                    </svg>
+                    <!-- Moon Icon (shown in light mode) -->
+                    <svg id="moonIcon" class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Interactive Hero Spotlight & Command Search Hub -->
+    <section id="top" class="relative pt-8 pb-6 sm:pt-12 sm:pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="rounded-3xl border border-slate-200/90 dark:border-white/10 bg-white/80 dark:bg-panel/85 backdrop-blur-xl p-6 sm:p-8 lg:p-10 shadow-xl shadow-slate-900/5 dark:shadow-black/35">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+                    <!-- Left Copy & Command Search -->
+                    <div class="lg:col-span-8">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/10 border border-red-500/25 text-red-600 dark:text-red-400 text-xs font-semibold mb-4">
+                            <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+                             Built by Goluraaammmmmm 🥰🤗😅
+                        </div>
+                        <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-slate-900 dark:text-white leading-[1.12]">
+                            Find Any Study<span class="text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-rose-400 to-sky-400"> Book</span>
+                        </h1>
+                        <p class="mt-3 text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-2xl">
+                            Specially For Sakhiii Jiii 🪷🧿🦚
+                        </p>
+
+                        <!-- Command Search Input -->
+                        <div class="mt-6 relative group">
+                            <div class="absolute -inset-0.5 rounded-2xl bg-gradient-to-r from-red-500/45 to-sky-400/45 opacity-0 group-focus-within:opacity-100 blur transition-opacity duration-300"></div>
+                            <div class="relative flex items-center bg-slate-50 dark:bg-midnight border border-slate-300 dark:border-white/15 rounded-2xl px-4 py-3 sm:py-3.5 shadow-inner">
+                                <svg class="w-5 h-5 text-red-500 shrink-0 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                                </svg>
+                                <input
+                                    type="text"
+                                    id="searchInput"
+                                    autocomplete="off"
+                                    placeholder="Search by Title, Class, Exam, Subject (e.g.NCERT, PW PYQ)..."
+                                    class="w-full bg-transparent text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-sm sm:text-base focus:outline-none"
+                                >
+                                <button id="clearSearchBtn" type="button" aria-label="Clear search" class="hidden p-1.5 mr-1 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-panelSoft transition-colors">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                    </svg>
+                                </button>
+                                <kbd class="hidden sm:inline-flex items-center px-2 py-1 rounded-lg text-[11px] font-mono text-slate-400 bg-slate-200/70 dark:bg-panelSoft border border-slate-300 dark:border-white/10">/</kbd>
+                            </div>
+                        </div>
+
+                        <!-- Quick Trending Search Chips -->
+                        <div class="mt-3.5 flex flex-wrap items-center gap-2 text-xs">
+                            <span class="text-slate-500 dark:text-slate-400 font-medium mr-1">Trending:</span>
+                            <button type="button" data-quick-search="JEE" class="quick-chip px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-panelSoft/80 hover:bg-red-500/15 hover:text-red-500 dark:hover:text-red-400 border border-slate-200 dark:border-white/10 transition-colors">JEE</button>
+                            <button type="button" data-quick-search="NEET" class="quick-chip px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-panelSoft/80 hover:bg-red-500/15 hover:text-red-500 dark:hover:text-red-400 border border-slate-200 dark:border-white/10 transition-colors">NEET</button>
+                            <button type="button" data-quick-search="Class 10" class="quick-chip px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-panelSoft/80 hover:bg-sky-400/15 hover:text-sky-600 dark:hover:text-sky-400 border border-slate-200 dark:border-white/10 transition-colors">Class 10</button>
+                            <button type="button" data-quick-search="NCERT" class="quick-chip px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-panelSoft/80 hover:bg-sky-400/15 hover:text-sky-600 dark:hover:text-sky-400 border border-slate-200 dark:border-white/10 transition-colors">NCERT</button>
+                            <button type="button" data-quick-search="PYQ" class="quick-chip px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-panelSoft/80 hover:bg-red-500/15 hover:text-red-500 dark:hover:text-red-400 border border-slate-200 dark:border-white/10 transition-colors">PYQ</button>
+                            <button type="button" data-quick-search="Formula" class="quick-chip px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-panelSoft/80 hover:bg-sky-400/15 hover:text-sky-600 dark:hover:text-sky-400 border border-slate-200 dark:border-white/10 transition-colors">Formula Sheets</button>
+                        </div>
+                    </div>
+
+                    <!-- Right Live Telemetry Bento Cards -->
+                    <div class="lg:col-span-4 grid grid-cols-2 gap-3">
+                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-midnight/85 border border-slate-200 dark:border-white/10">
+                            <p class="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">Catalog Size</p>
+                            <p id="statTotalBooks" class="mt-1 font-display text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">0</p>
+                            <p id="statSourceHint" class="mt-1 text-[11px] text-red-500 dark:text-red-400 font-medium truncate">Loading live...</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-midnight/85 border border-slate-200 dark:border-white/10">
+                            <p class="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">Matching Now</p>
+                            <p id="statFilteredBooks" class="mt-1 font-display text-2xl sm:text-3xl font-bold text-sky-500 dark:text-sky-400">0</p>
+                            <p class="mt-1 text-[11px] text-slate-500 dark:text-slate-400 font-medium">Instant filter</p>
+                        </div>
+                        <div class="col-span-2 p-4 rounded-2xl bg-gradient-to-r from-red-500/12 via-rose-500/10 to-sky-400/15 border border-red-500/25 flex items-center justify-between gap-3">
+                            <div>
+                                <p class="text-xs font-bold text-slate-900 dark:text-white">Direct Live Vault</p>
+                                <p class="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">Full catalog loaded automatically</p>
+                            </div>
+                            <button id="heroRefreshBtn" type="button" class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-red-500 to-sky-500 hover:brightness-110 text-white font-bold text-xs shadow-md shadow-red-500/20 transition-all">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                                </svg>
+                                <span>Refresh</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Library Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+
+        <!-- Sticky Interactive Filter & View Control Dock -->
+        <div class="mb-6 space-y-3">
+            <!-- Category Pills with Live Counters -->
+            <div id="categoryFilters" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
+                <!-- Rendered dynamically with live counts -->
+            </div>
+
+            <!-- Secondary Controls: Size Filter, Sort, Chunk Size, View Mode -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 p-3 rounded-2xl bg-white/80 dark:bg-panel/80 border border-slate-200 dark:border-white/10 backdrop-blur-md">
+                <!-- Left: Size Filter Segmented Control + Showing Counter -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <div id="sizeFilters" class="inline-flex items-center p-1 rounded-xl bg-slate-100 dark:bg-midnight border border-slate-200 dark:border-white/10 text-xs font-semibold">
+                        <button type="button" data-size="all" class="size-btn px-2.5 py-1.5 rounded-lg bg-red-500 text-white transition-all">All Sizes</button>
+                        <button type="button" data-size="small" class="size-btn px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all">&lt;15 MB</button>
+                        <button type="button" data-size="medium" class="size-btn px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all">15–100 MB</button>
+                        <button type="button" data-size="large" class="size-btn px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all">100+ MB</button>
+                    </div>
+                    <span id="showingStatus" class="text-xs text-slate-500 dark:text-slate-400 font-medium pl-1">Showing 0 of 0</span>
+                </div>
+
+                <!-- Right: Sort, Chunk Size, View Switcher -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <select id="sortSelect" aria-label="Sort books" class="bg-slate-100 dark:bg-midnight border border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-200 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:border-sky-400 cursor-pointer">
+                        <option value="default">Sort: Catalog Order</option>
+                        <option value="az">Title: A → Z</option>
+                        <option value="za">Title: Z → A</option>
+                        <option value="size-asc">Size: Smallest</option>
+                        <option value="size-desc">Size: Largest</option>
+                    </select>
+
+                    <select id="chunkSelect" aria-label="Books per chunk" class="bg-slate-100 dark:bg-midnight border border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-200 rounded-xl px-3 py-2 text-xs font-mono font-semibold focus:outline-none focus:border-sky-400 cursor-pointer">
+                        <option value="60" selected>Chunk: 60</option>
+                        <option value="40">Chunk: 40</option>
+                        <option value="100">Chunk: 100</option>
+                        <option value="150">Chunk: 150</option>
+                    </select>
+
+                    <!-- Grid / List View Switcher -->
+                    <div class="inline-flex items-center p-1 rounded-xl bg-slate-100 dark:bg-midnight border border-slate-200 dark:border-white/10">
+                        <button id="gridViewBtn" type="button" aria-label="Grid view" title="Grid View" class="p-1.5 rounded-lg bg-red-500 text-white transition-all">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
+                            </svg>
+                        </button>
+                        <button id="listViewBtn" type="button" aria-label="List view" title="Compact List View" class="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Skeleton / Loader State -->
+        <div id="loader" class="py-16 text-center hidden">
+            <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-red-500/10 border border-red-500/25 mb-4">
+                <div class="w-7 h-7 rounded-full border-2 border-red-500 border-t-sky-400 animate-spin"></div>
+            </div>
+            <p class="font-display text-lg font-bold text-slate-900 dark:text-white">Loading Full Catalog...</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Fetching live study books from server</p>
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden py-20 px-6 text-center rounded-3xl border border-dashed border-slate-300 dark:border-white/15 bg-white/50 dark:bg-panel/45">
+            <div class="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-panelSoft text-red-500 flex items-center justify-center mx-auto mb-4">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+            <h2 class="font-display text-xl font-bold text-slate-900 dark:text-white">No books matched your filters</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1.5 mb-6 max-w-md mx-auto">
+                Try clearing your search terms, widening the file size filter, or resetting all active categories.
+            </p>
+            <button id="resetFiltersBtn" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-red-500 to-sky-500 hover:brightness-110 text-white font-bold text-sm shadow-lg shadow-red-500/20 transition-all">
+                Reset All Filters
+            </button>
+        </div>
+
+        <!-- Dynamic Books Container (Switches between Grid and Compact List) -->
+        <div id="booksContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+            <!-- Rendered dynamically in chunks of 60 -->
+        </div>
+
+        <!-- Load More & Progress Section -->
+        <div id="loadMoreWrapper" class="mt-10 hidden">
+            <div class="max-w-md mx-auto text-center">
+                <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-panelSoft overflow-hidden mb-4">
+                    <div id="progressBarFill" class="h-full rounded-full bg-gradient-to-r from-red-500 to-sky-400 transition-all duration-300" style="width: 0%"></div>
+                </div>
+                <button id="loadMoreBtn" type="button" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-2xl bg-slate-900 dark:bg-white hover:bg-gradient-to-r hover:from-red-500 hover:to-sky-500 text-white dark:text-slate-950 hover:text-white font-bold text-sm shadow-xl transition-all duration-200">
+                    <span id="loadMoreText">Load 60 More Books</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path>
+                    </svg>
+                </button>
+                <div class="mt-3 flex items-center justify-center gap-4 text-xs text-slate-500 dark:text-slate-400">
+                    <span id="remainingHint"></span>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                        <input type="checkbox" id="autoLoadToggle" checked class="w-3.5 h-3.5 rounded accent-red-500 cursor-pointer">
+                        <span>Auto-load on scroll</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- End of Catalog Banner -->
+        <div id="endOfListBanner" class="hidden mt-10 py-6 text-center border-t border-slate-200 dark:border-white/10">
+            <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sky-400/15 text-sky-600 dark:text-sky-400 text-xs font-semibold">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+                All matching books are displayed
+            </span>
+        </div>
+
+        <!-- Infinite Scroll Sentinel -->
+        <div id="scrollSentinel" class="h-6 w-full"></div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 dark:border-white/10 bg-white/60 dark:bg-panel/60 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+            <div class="flex items-center gap-2.5">
+                <span class="font-display font-bold text-slate-900 dark:text-white text-sm">Sigma<span class="text-red-500">Pro</span> Books</span>
+                <span>•</span>
+                <span>Live Digital Study Vault</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+                <button id="refreshApiBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-red-500/10 border border-red-500/25 hover:bg-red-500 hover:text-white text-red-600 dark:text-red-400 font-semibold transition-colors">
+                    Refresh Live Catalog
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Floating Back-to-Top Button -->
+    <button id="backToTopBtn" type="button" aria-label="Back to top" class="fixed bottom-5 right-5 z-40 hidden w-11 h-11 rounded-2xl bg-gradient-to-br from-red-500 to-sky-400 text-white shadow-xl shadow-red-500/30 hover:scale-105 flex items-center justify-center transition-all">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7"></path>
+        </svg>
+    </button>
+
+    <!-- Interactive Book Quick-Preview Modal -->
+    <div id="previewModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+        <div class="relative w-full max-w-lg rounded-3xl bg-white dark:bg-panel border border-slate-200 dark:border-white/10 shadow-2xl overflow-hidden animate-card-enter">
+            <div id="previewAccentBar" class="h-2 w-full bg-gradient-to-r from-red-500 to-sky-400"></div>
+            <div class="p-6">
+                <div class="flex items-start justify-between gap-4">
+                    <div id="previewBadges" class="flex flex-wrap items-center gap-2"></div>
+                    <button id="closePreviewModalBtn" type="button" aria-label="Close preview" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-panelSoft transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <h3 id="previewTitle" class="mt-4 font-display text-xl font-bold text-slate-900 dark:text-white leading-snug break-words"></h3>
+
+                <div class="mt-4 grid grid-cols-2 gap-3 text-xs">
+                    <div class="p-3 rounded-2xl bg-slate-50 dark:bg-midnight border border-slate-200 dark:border-white/10">
+                        <span class="text-slate-500 dark:text-slate-400 block">File Size</span>
+                        <span id="previewSize" class="mt-0.5 font-mono font-bold text-sm text-slate-900 dark:text-white block"></span>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-slate-50 dark:bg-midnight border border-slate-200 dark:border-white/10">
+                        <span class="text-slate-500 dark:text-slate-400 block">Catalog ID</span>
+                        <span id="previewId" class="mt-0.5 font-mono font-bold text-sm text-sky-500 dark:text-sky-400 block"></span>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                    <a id="previewDownloadLink" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-red-500 to-sky-500 hover:brightness-110 text-white font-bold text-sm shadow-lg shadow-red-500/20 transition-all">
+                        <span>Get Book on Telegram</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                        </svg>
+                    </a>
+                    <button id="previewCopyBtn" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-slate-100 dark:bg-midnight border border-slate-200 dark:border-white/15 hover:border-sky-400 text-slate-700 dark:text-slate-200 font-semibold text-sm transition-all">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                        </svg>
+                        <span>Copy Link</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Non-blocking Toast Notification (Zero alert() usage) -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+        <div id="toastMessage" class="px-4 py-2.5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-950 text-xs sm:text-sm font-bold shadow-2xl border border-red-500/35"></div>
+    </div>
+
+    <!-- Main Application Engine -->
+    <script>
+        /**
+         * ============================================================================
+         * SIGMA PRO BOOKS — BUILT-IN LIVE API CATALOG ENGINE
+         * ============================================================================
+         * Directly fetches the full live catalog from:
+         *   https://books.studybeepro.site/api.php
+         * with cache-busting so all books load automatically on launch.
+         * Includes an offline fallback sample in case the network is unavailable.
+         */
+
+        const LIVE_API_URL = 'https://books.studybeepro.site/api.php';
+        const BOT_BASE_URL = 'https://t.me/Bookstorebee_bot?start=book_';
+
+        const STORAGE_KEYS = {
+            SAVED: 'sigma_pro_saved_v3',
+            THEME: 'sigma_pro_theme_v3',
+            VIEW_MODE: 'sigma_pro_view_v3'
+        };
+
+        /**
+         * Offline Fallback Dataset (240 real books = 4 full chunks of 60)
+         * Used only if the live API cannot be reached while offline.
+         */
+        const EMBEDDED_BOOKS_RAW = [
+            [3,"Tricks of Chemistry","0.26 MB"],
+            [4,"Tricks of Chemistry MCQs","0.38 MB"],
+            [5,"class 10 Endgame","94.6 MB"],
+            [6,"pryas 2026 English chits","15.88 MB"],
+            [7,"Class -10 Dear Sir English Mock Exam","0.34 MB"],
+            [8,"hindi kv school student material. by","76.05 MB"],
+            [10,"Class 10 Halwa hai","56.95 MB"],
+            [11,"Class 10th English Cheat Sheets by","1.18 MB"],
+            [12,"HINDI A SQP","40.37 MB"],
+            [13,"INFORMATION TECHNOLOGY SAMPLE PAPER 2026 BY-(","205.77 MB"],
+            [14,"Together with SCIENCE QB 2026","32.38 MB"],
+            [15,"together with class 10 CBSE science question bank 09 Nov 07 21 4","34.87 MB"],
+            [16,"First Flight (Prashant Kirad)","13.85 MB"],
+            [17,"Footprints without feet (Prashant Kirad)","11.21 MB"],
+            [18,"Writing Setion (Prashant Kirad)","2.01 MB"],
+            [20,"Pw sample question paper social science 2026-protected","328.9 MB"],
+            [21,"Master Sahab Sanskrit Shemushi Question Bank By Shivdas 2024 25","50.2 MB"],
+            [23,"Together With EAD SQP Hindi A 2024 25","55.59 MB"],
+            [24,"80 MCQS - वाच्य","3.1 MB"],
+            [26,"social science KV SCHOOL study material.","33.91 MB"],
+            [27,"360 sst kriti didi","873.02 MB"],
+            [28,"Application of Derivatives","32.44 MB"],
+            [29,"Application of Integrals","20.9 MB"],
+            [30,"Atoms and Nuclei (1)","25.83 MB"],
+            [31,"Continuity and Differentiability","28.8 MB"],
+            [32,"Current Electricity","26.69 MB"],
+            [33,"Differential Equations","32.38 MB"],
+            [34,"Dual Nature of Matter and Radiation (1)","15.42 MB"],
+            [35,"Electromagnetic Induction and Alternating Current (1)","26.16 MB"],
+            [36,"Electromagnetic Waves (1)","8.67 MB"],
+            [37,"Electronic Devices (1)","10.63 MB"],
+            [38,"Electrostatics","39.48 MB"],
+            [39,"Experimental Skills (1)","8.35 MB"],
+            [40,"Gravitation","13.98 MB"],
+            [43,"Integrals","46.3 MB"],
+            [44,"Kinematics","14.18 MB"],
+            [45,"Kinetics theory of Gases","13.6 MB"],
+            [46,"Laws of Motion","16.02 MB"],
+            [47,"Logarithms","1.42 MB"],
+            [48,"Magnetic effects of current and magnetism (1)","29.76 MB"],
+            [49,"Making of a global world (Prashant Kirad) (1)","3.15 MB"],
+            [50,"Matrices and Determinants","38.21 MB"],
+            [51,"Optics (1)","44.7 MB"],
+            [52,"Oscillations and Waves","31.64 MB"],
+            [53,"Properties of Solids and Liquids","37.35 MB"],
+            [54,"Quadratic Gap Days","11.06 MB"],
+            [55,"Rotational Motion","33.05 MB"],
+            [56,"Thermodynamics","14.92 MB"],
+            [57,"Units and Measurements","11.07 MB"],
+            [58,"Vectors Algebra","34.73 MB"],
+            [59,"Work, Energy and Power","17.58 MB"],
+            [60,"20 Combined SQP","243.34 MB"],
+            [61,"CBSE Class 10th Top 50 Questions","0.34 MB"],
+            [62,"CFPQ Science10","21.05 MB"],
+            [63,"CHAPTER 8 TO 14 CBSE BOARD BOOSTER 2026","113.3 MB"],
+            [67,"Class 10th Prayas Science Kit","37.05 MB"],
+            [68,"EDUCART FINAL REVISION LATEST","420.22 MB"],
+            [69,"Educart h hindi course A","74.81 MB"],
+            [70,"Educart Mathematics Question Bank Class 10 CBSE 2025","286.3 MB"],
+            [71,"EDUCART MATHS STANDARD sample paper watermark","153.74 MB"],
+            [72,"EDUCART PRAYAS","53.5 MB"],
+            [73,"educart class 10 sample paper science letest 2026 🔥😎💀","172 MB"],
+            [74,"english latest 2026 sample paper","56.11 MB"],
+            [75,"Final revision EDUCART EXTRACT","37.69 MB"],
+            [78,"Prayas 2026 Maths Chits","50.62 MB"],
+            [79,"Prayas 2026 SST Chits","130.85 MB"],
+            [80,"PRAYASH LATEST EDITION 2025-26","36.11 MB"],
+            [81,"PW ENDGAME 2025","162.16 MB"],
+            [82,"pw maths BOARD BOOSTER CHAPTER 1 to 8 {2026} by","115.95 MB"],
+            [83,"PW REAL FEEL SAMPLE PAPERS CLASS 10 pdf","62.68 MB"],
+            [84,"pw Sample paper science ( )","378.07 MB"],
+            [86,"PYQ PW 10 YRS 2025 @FireLEARN","130.58 MB"],
+            [87,"social science educart sample paper 2026","45.55 MB"],
+            [88,"Sst latest SAMPLEPAPER class 10th oswaal protected","55.89 MB"],
+            [89,"Xam Idea Science Standard Class 10 Term 1 MCQ (1)","18.75 MB"],
+            [90,"NCERT Solutions Class 12 Political","0.27 MB"],
+            [91,"NCERT Solutions Class 12 Political Science The Cold War Era","0.24 MB"],
+            [98,"NCERT Solutions Class 12 Political Science Globalisation","0.17 MB"],
+            [104,"India US brief","0.28 MB"],
+            [105,"United Nations ExamVictor","0.21 MB"],
+            [108,"EnglishCore MS","0.32 MB"],
+            [109,"EnglishCore SQP","0.25 MB"],
+            [110,"HindiAdhaar SQP","0.49 MB"],
+            [114,"Psychology SQP","0.24 MB"],
+            [115,"Sociology MS","0.22 MB"],
+            [116,"Sociology SQP","0.18 MB"],
+            [117,"History MS","0.31 MB"],
+            [118,"History SQP","0.42 MB"],
+            [119,"PolSci MS","0.56 MB"],
+            [120,"PolSci SQP","1.21 MB"],
+            [121,"Psychology MS","0.36 MB"],
+            [122,"Economics MS","0.66 MB"],
+            [123,"Economics SQP","0.69 MB"],
+            [125,"CBSE Class 12 Political Science","0.23 MB"],
+            [143,"Economics guess paper","2.26 MB"],
+            [144,"Economics pre-board paper","0.19 MB"],
+            [149,"class-12-History-Part-1","18.16 MB"],
+            [150,"class-12-History-Part-2","18 MB"],
+            [151,"class-12-History-Part-3","23.11 MB"],
+            [155,"12th History 2020 CBSE Board Paper(HINDI) DEEWAKAR CLASSES","1.99 MB"],
+            [156,"12th History (english) Cbse board paper","2.78 MB"],
+            [157,"XamIdea Economics Class 12","28.91 MB"],
+            [158,"Introductory Macroeconomics (2020-21)","36.15 MB"],
+            [159,"Indian Economic Development (2020-21) nodrm text enabled","47.28 MB"],
+            [161,"Aakash Modules 01","8.37 MB"],
+            [162,"Aakash Modules 02","12.61 MB"],
+            [163,"Aakash Modules 03","11.21 MB"],
+            [164,"Aakash Modules 04","20.03 MB"],
+            [165,"Aakash Modules 05 (1)","12.87 MB"],
+            [166,"Aakash Modules 06 (1)","11.49 MB"],
+            [173,"Aakash Modules chemistry solutions","8.7 MB"],
+            [174,"Aakash Modules physics solutions 01","18.24 MB"],
+            [175,"Aakash Modules physics solutions 02","18.61 MB"],
+            [176,"Aakash Modules physics solutions 03","12.59 MB"],
+            [177,"Aakash Modules physics solutions 04","25.75 MB"],
+            [178,"Arihant Master The NCERT Physics Class 11","119.65 MB"],
+            [179,"Arihant Master The NCERT Physics Class 12","125.25 MB"],
+            [180,"Arihant Master The NCERT Chemistry Class 11","114.35 MB"],
+            [181,"Arihant Master The NCERT Chemistry Class 12 3","125.91 MB"],
+            [182,"Science Most Expected Questions Premium E-Book","13.82 MB"],
+            [183,"SST PYQ","17.28 MB"],
+            [184,"History Map Work","4.02 MB"],
+            [185,"Geography Map Work","12.27 MB"],
+            [186,"CBSE Class 10th Top 50 SST Questions","1.53 MB"],
+            [187,"Physics Final 50 Most Probable Question for Boards 2026","27.09 MB"],
+            [191,"Class 12 Physics Derivations Shobhit Nirwan","61.52 MB"],
+            [192,"NEW PHYSICS GALAXY VOL 1 MECHANIC @EngineeringEntrance","25.8 MB"],
+            [193,"NEW PHYSICS GALAXY VOL 2 THERMODYNAMICS OSCILLATION AND WAVE","14.62 MB"],
+            [194,"PHYSICS GALAXY VOL 3B MAGNETISM, EMI AND AlTERNATING CURRENT","11.09 MB"],
+            [195,"NEW PHYSICS GALAXY VOL 3A ELECTROSTATICS AND CURRENT ELECTRI","88.27 MB"],
+            [196,"NEW PHYSICS GALAXY VOL 4 OPTICS AND MODERN PHYSICS","49.46 MB"],
+            [197,"1. PHYSICS HANDWRITTEN SHORT NOTES","15.71 MB"],
+            [198,"CATALYST PHYSICS CLASS 12- QUESTION BOOKLET ATTACHED-output","226.56 MB"],
+            [199,"CATALYST CHEMISTRY PW FULL BOOK CLASS 12 OM PANDEY","86.5 MB"],
+            [201,"MATHS IN MINUTES","61.58 MB"],
+            [202,"PROCBSE CHEMISTRY IN MINUTES","51.19 MB"],
+            [203,"DC PANDEY NEET OBJECTIVE","166.83 MB"],
+            [204,"DC Pandey 500 questions book","18.92 MB"],
+            [205,"XAM IDEA 11TH ENGLISH @SEVEN BOOK STORE","22.48 MB"],
+            [206,"XAM IDEA 11TH CHEMISTRY @SEVEN BOOK STORE","15.72 MB"],
+            [207,"XAM IDEA 11TH BIOLOGY @SEVEN BOOK STORE","316.88 MB"],
+            [208,"XAM IDEA 12TH MATHS @SEVEN BOOK STORE","93.83 MB"],
+            [209,"XAM IDEA 12TH PHYSICS @SEVEN BOOK STORE","121.76 MB"],
+            [210,"XAM IDEA 12TH CHEMISTRY @SEVEN BOOK STORE","112.59 MB"],
+            [211,"MATH CLASS - 11","4.99 MB"],
+            [212,"MATH CLASS - 12","3.94 MB"],
+            [213,"PHYSICS CLASS - 11","4.61 MB"],
+            [214,"PHYSICS CLASS - 12","3.93 MB"],
+            [215,"CHEMISTRY CLASS - 11","5.4 MB"],
+            [216,"CHEMISTRY CLASS - 12","5.27 MB"],
+            [217,"PW JEE 48 YEAR MATHS","103.7 MB"],
+            [218,"PW JEE Advanced 47 + 124 Sets PYQs Mathematics","247.53 MB"],
+            [219,"PW JEE Advanced 47 + 124 Sets PYQs Physics","246.78 MB"],
+            [220,"PW JEE Advanced 47 + 124 Sets PYQs Chemistry","206.08 MB"],
+            [221,"MTG FINGERTIPS CHEMISTRY NEW EDITION 2026","265.59 MB"],
+            [222,"MTG FINGERTIPS PHYSICS NEW EDITION 2026 TEAM KOHINOOR","381.86 MB"],
+            [223,"MTG FINGERTIPS BIOLOGY NEW EDITION 2026 TEAM KOHINOOR","394.7 MB"],
+            [224,"Arihant NCERT Examplar Physics 11th","3.56 MB"],
+            [225,"Arihant NCERT Examplar Physics 12th","3.56 MB"],
+            [226,"Arihant NCERT Exemplar Chemistry Class 11","4.56 MB"],
+            [227,"Arihant NCERT Examplar Chemistry 12th","6.27 MB"],
+            [228,"Arihant NCERT Examplar Mathematics 11th","4.01 MB"],
+            [229,"Arihnat NCERT Examplar Mathematics 12th","3.41 MB"],
+            [230,"NCERT Examplar Biology 11th","25.87 MB"],
+            [231,"Arihant NCERT Examplar Biology 12th","13.09 MB"],
+            [233,"71 JEE Main Offline 2002 2018 + Online 2012 2020 Physics Solved","13.69 MB"],
+            [234,"PW Maths SQP","26.48 MB"],
+            [235,"CLASS 11th PHYSICS FORMULA SHEET","6.49 MB"],
+            [236,"CLASS 12th PHYSICS FORMULA SHEET","3.7 MB"],
+            [237,"PW Physics 2024 Handbook (1)","4.07 MB"],
+            [238,"PW Mathematics 2024 Handbook (1)","2.33 MB"],
+            [239,"PW Chemistry 2024 Handbook (1) (1)","3.82 MB"],
+            [240,"ARJUNA NEET BOTANY MODULE(1) 2025","45.67 MB"],
+            [241,"ARJUNA NEET BOTANY MODULE (2) 2025 (1)","36.9 MB"],
+            [242,"ARJUNA NEET BOTANY MODULE(3) 2025","44.47 MB"],
+            [243,"ARJUNA NEET ZOOLOGY MODULE (1)","55.77 MB"],
+            [244,"Arjuna NEET ZOOLOGY MODULE(2)","63.95 MB"],
+            [245,"ARJUNA NEET PHYSICS MODULE","224.31 MB"],
+            [246,"ARJUNA NEET CHEMISTRY (1) 2025","67.52 MB"],
+            [247,"ARJUNA NEET CHEMISTRY(2) 2025","52.1 MB"],
+            [248,"ARJUNA NEET CHEMISTRY MODULES (3) 2025","62.91 MB"],
+            [249,"Class 12th Chemistry Short Notes for NEET","75.75 MB"],
+            [260,"The rise of nationalism in Europe magnet brains","5.21 MB"],
+            [261,"Nationalism in India magnet brains","5.66 MB"],
+            [272,"Social Science Best ever Notes","4.42 MB"],
+            [285,"Person Biology 10th","4.83 MB"],
+            [286,"Gaurav Suthar Science Guess Paper 1","19.14 MB"],
+            [287,"Class 10 IT (402) Book PDF","8.38 MB"],
+            [288,"Class 10 Science Most Repeated Questions in CBSE Exams 1 1","9.6 MB"],
+            [296,"EDUCART SCIENCE SAMPLE PAPER 2026-compressed watermark","60.17 MB"],
+            [297,"Physics Formula Sheet","4.36 MB"],
+            [298,"Physics Formula Revision","3.84 MB"],
+            [299,"ZOOLOGY MED EASY Samapti Mam","36.45 MB"],
+            [300,"BOTANY MED EASY Vipin Sir","64.4 MB"],
+            [301,"CHEMISTRY MED EASY Pankaj Sir","61.94 MB"],
+            [302,"PHYSICS MED EASY MR Sir","56.75 MB"],
+            [303,"N Awasthi 18th Edition 2026","138.85 MB"],
+            [304,"Ms Chouhan 19th Edition","217.2 MB"],
+            [305,"VK JAISWAL Inorganic Chemistry 9th Edition","105.13 MB"],
+            [306,"Allen Sample Paper 01","2.85 MB"],
+            [307,"Allen Sample Paper 02","6.75 MB"],
+            [308,"Allen Sample Paper 03","6.5 MB"],
+            [326,"PW RANKERS TEST SERIES FOR JEE MAINS 2025","29.74 MB"],
+            [327,"Allen All tests","122.11 MB"],
+            [328,"NEET Rankers Test Series","5.43 MB"],
+            [342,"SKC Class 11 Full Book CH 1 to17 Rishi","115.69 MB"],
+            [343,"PW physics 6 years PYQ book","102.15 MB"],
+            [344,"PW chemistry 6 years PYQ book","222.1 MB"],
+            [345,"PW maths 6 years PYQ book","242.28 MB"],
+            [346,"EaJee Notes Organic Chemistry","8.74 MB"],
+            [347,"Covalent 2.0 Physical Chemistry","139.4 MB"],
+            [349,"Inorganic Chemistry Easy Notes Full Book","75.89 MB"],
+            [350,"Physics Formula All JEE Chapters","10.45 MB"],
+            [351,"Chemistry Formula All JEE Chapters","8.52 MB"],
+            [353,"EaJee Notes Maths Tarun Sir","55.85 MB"],
+            [354,"Physics Mindmaps JEE 11th 12th","65.67 MB"],
+            [356,"12th Physics Eduniti","53.61 MB"],
+            [357,"11th Physics Eduniti","72.61 MB"],
+            [368,"PW JEE Mains Rankers Test Series 2026","165.69 MB"],
+            [379,"Arihant Mathematics Handbook HRS","2.95 MB"],
+            [380,"Arihant Chemistry Handbook HRS","4.77 MB"],
+            [381,"Arihant Physics Handbook HRS","3.28 MB"],
+            [382,"PW Science Concept And Question Bank @Rv10thVale","931.73 MB"],
+            [512,"Disha SCORE 100 ENGLISH 2026 -Class 10 book library","8.61 MB"],
+            [514,"Padhle Akshay Biology 199 Pages Ebook","16.94 MB"],
+            [515,"HC Verma Physics [Volume (2)]","17.47 MB"],
+            [516,"MTG Chemistry 19 Years JEE Mains Chapterwise Topicwise Solved Papers","55.49 MB"],
+            [519,"Educart Mathematics One Short Class 10 CBSE 2025 (1)","394.2 MB"],
+            [520,"Educart Social Science One Short Class 10 CBSE 2025 (2) (2)","21.85 MB"],
+            [521,"Educart Science One shot (1)","201.29 MB"],
+            [522,"ERRORLESS PHYSICS","73.33 MB"],
+            [523,"ERRORLESS CHEMISTRY","75.23 MB"],
+            [526,"Errorless BIOLOGY PART 2","150.32 MB"],
+            [527,"Errorless BIOLOGY PART 1","275.37 MB"],
+            [532,"Arihant Encyclopedia of General Science Siddharth Mukherji","34.13 MB"],
+            [534,"Arihant bank po chapter wise solved paper","5.56 MB"],
+            [535,"Arihant Bank PO Solved Papers Reasoning 2020 Edition","46.27 MB"],
+            [536,"Arihant Computer General Awareness English","4.03 MB"],
+            [541,"Arihant Ncert Notes Indian Polity & Governance Class 6 12 Old +","8.31 MB"],
+            [542,"Arihant Ncert Notes Indian History Class ( 6-12) Old + New","11.87 MB"],
+            [543,"Arihant Ncert Notes Indian Economy Class ( 9-12) Old + New","7.58 MB"],
+            [544,"Arihant Ncert Notes Geaography Class ( 6-12) Old + New","15.11 MB"],
+            [545,"Arihant-GK-2025-Manohar-Pandey-Small-Edition","2.65 MB"],
+            [549,"PW JEE 7 YEARS PHYSICS PYQ - SEVEN","195.53 MB"],
+            [550,"PW 7 YEARS CHEMISTRY PYQ - SEVEN","165.59 MB"],
+            [551,"PW 7 years Pyq Math","278.2 MB"],
+            [559,"MATHS MadeEJEE CLASS-11 SACHIN SIR","91.84 MB"],
+            [560,"EAJEE NOTES FOR PHYSICAL CHEMISTRY FAISAL SIR","49.72 MB"],
+            [561,"SKC PHYSICS CRUSH CLASS 11 SALEEM SIR","77.55 MB"],
+            [562,"SKC PHYSICS CRUSH CLASS 12 SALEEM SIR","38.55 MB"],
+            [565,"Arjuna JEE 2027 Maths Module - 1","22.73 MB"],
+            [569,"Arjuna JEE 2027 Physics Module - 1","43.07 MB"],
+            [573,"Arjuna JEE 2027 Chemistry Module 1","67.21 MB"],
+            [580,"OP Tandon Organic Chemistry","73.52 MB"],
+            [581,"OP Tandon physical Chemistry","70.36 MB"],
+            [582,"GRB OP Tandon Inorganic Chemistry","76.33 MB"],
+            [586,"Lakshay JEE 2027 Physics Module (1)","85.43 MB"],
+            [587,"Lakshay JEE Maths Module (1) 2027","64.75 MB"],
+            [588,"Lakshay JEE 2027 Chemistry Module (1)","80.44 MB"],
+            [595,"HC VERMA 2025-26 VOLUME-1","16.92 MB"],
+            [596,"HC VERMA 2025-26 VOLUME-2","15.05 MB"],
+            [600,"Advanced Problems in Mathematics for JEE black book by Vikas gupta","8.77 MB"],
+            [601,"Black Book Solution Vikas Gupta","3.65 MB"],
+            [605,"MATHS MODULE 1 PRAYAS JEE 2026","182.14 MB"],
+            [606,"PHYSICS MODULE 01 PRAYAS JEE 2026","184.31 MB"],
+            [607,"CHEMISTRY MODULE 1 PRAYAS JEE 2026","540.31 MB"],
+            [634,"irodov-problems in general physics","7.98 MB"],
+            [659,"Calculus Core Sachin Jakhar Sir - @Bookwormcbseee","348.77 MB"],
+            [663,"The Mechanism Mantra Full Book","76.89 MB"],
+            [665,"WINR Series Chemistry Question Bank (1)","545.31 MB"],
+            [666,"Winr Series Maths (1)","325.45 MB"],
+            [667,"WINR Series Physics Question Bank (1) (1) (1)","567.87 MB"],
+            [674,"All in one - Mathematics Class 10","170.25 MB"],
+            [675,"All in one - Social Science Class 10","478.96 MB"],
+            [678,"UPP CONSTABLE Numerical amp Mental Ability Test Solved Papers amp","151.11 MB"],
+            [679,"UPP CONSTABLE General Hindi Solved Papers amp Practice Book 2026","127.43 MB"],
+            [687,"UPSSSC PET CHAPTERWISE SOLVED PAPERS 10820 OBJECTIVE QUESTION 2025","15.18 MB"],
+            [696,"SSC Selection Post Graduate Level Higher Secondary Level Matriculation","21.65 MB"],
+            [698,"SSC DELHI POLICE CONSTABLE 45 Sets SOLVED PAPERS 2025","21.6 MB"],
+            [700,"The Bharatiya Nyaya Sanhita, 2023","2.89 MB"],
+            [704,"BPSC EXAM SANJEEVANI 100000","13.19 MB"],
+            [705,"SSC MTSHAVALDAR Multi Tasking Non Technical Staff Havaldar CBIC","13.93 MB"],
+            [810,"GATE MECHANICAL ENGINEERING CHAPTERWISE SOLVED PAPERS EXAM","16.38 MB"],
+            [819,"UPSC EPFO APFC Study Material Question Bank ENGLISH MEDIUM 2025","3.76 MB"],
+            [826,"Arihant Quantum-cat-new-edition","14.07 MB"],
+            [827,"Arihant NDA NA Mathematics","10.14 MB"],
+            [828,"Arihant Pathfinder-cds-combined-defence-experts","18.05 MB"],
+            [831,"Arihant NCERT General Studies oneliner 25000+ MCQs","583.5 MB"],
+            [893,"IASPCS Mains Special Descriptive GENERAL STUDIES IV CHAPTERWISE","6.45 MB"],
+            [897,"IASPCS Mains Special Descriptive GENERAL STUDIES I CHAPTERWISE SOLVED","9.84 MB"],
+            [905,"Class 10 QCB Maths (Std), Science, SST & English Combo","94.5 MB"],
+            [916,"S.Chand Science Class 10 Physics (3)","31.34 MB"],
+            [917,"SCHAND BIOLOGY 10","36.49 MB"],
+            [918,"S.Chand Chemistry","12.92 MB"],
+            [919,"RD Sharma Mathematics Class 10 2026-27 CBSE Tards.Com (1)","128.31 MB"],
+            [921,"RRB TECHNICIAN GRADE I SIGNAL BASIC SCIENCE ENGINEERING STUDY MATERIAL","35.88 MB"],
+            [944,"PW NCERT PUNCH [ NEW ] CLASS 11 BIOLOGY TEAM KOHINOOR","345.51 MB"],
+            [949,"NCERT PUNCH PHYSICS NEW EDITION CLASS 11TH TEAM KOHINOOR","345.51 MB"],
+            [951,"PW NCERT PUNCH [ NEW ] CHEMISTRY TEAM KOHINOOR","522.02 MB"],
+            [958,"Pradeep Chemistry Class 11 WWW.CBSECHAMPS.COM","183.53 MB"],
+            [999,"PHYSICS-11&12 Complete(Topper Box Flashcards)","41.12 MB"],
+            [1000,"CHEMISTRY-11&12 Complete(Topper Box Flashcards)","62.19 MB"],
+            [1013,"Padhle Akshay 99 Pages Maths Class 10 2026","21.4 MB"],
+            [1016,"SL Arora simplified physics class 12 vol 2 blunt library","138.38 MB"],
+            [1018,"SL Arora simplified physics class 12 vol 1 blunt library","180.59 MB"],
+            [1024,"RD Sharma XI","134.43 MB"],
+            [1031,"Himanshu Pandey Advanced Problems","9.86 MB"],
+            [1034,"Plane Trigonometry SL Loney","17.46 MB"],
+            [1037,"MR SIR 6000 QUESTION BANK (1)","12.57 MB"],
+            [1042,"36 YEAR PYQ BIOLOGY PW","281.08 MB"],
+            [1046,"36 YEARS PHYSICS PYQ PW","66.65 MB"],
+            [1100,"Career Will NEET Biology Module 2026","338.52 MB"],
+            [1142,"Physics CUET UG Syllabus 2026","0.64 MB"],
+            [1145,"DC Pandey Physics JEE Main & Advanced (1)","475.83 MB"],
+            [1165,"JEE Advanced 2025 Paper-1 Sol.","1.06 MB"],
+            [1184,"Cengage Algebra","227.3 MB"],
+            [1186,"Cengage Calculas","204.79 MB"],
+            [1188,"Cengage Coordinate Geometry","143.16 MB"],
+            [1190,"Cengage Trigonometry","107.67 MB"],
+            [1192,"Cengage Vector 3D","103.19 MB"],
+            [1193,"Organic Blue Book Cengage-SKM-Sir","184.98 MB"],
+            [1209,"Class 12th BIOHACK [4th Edition] @the kalkii","43.69 MB"],
+            [1255,"Arihant All in One Mathematics Class 12 CBSE 2026","128.07 MB"],
+            [1256,"All in One English Core Class 12 CBSE (2026)","176.7 MB"],
+            [1419,"Solution Manual M S Chouhan Organic Chemistry JEE 20th Edition 2026","51.54 MB"],
+            [1421,"N Avasthi Physical Chemistry 19th Edition 2026 Latest By","187.1 MB"],
+            [1433,"YAKEEN PHYSICS NEW EDITION 2026","208.28 MB"],
+            [1441,"NEET PREVIOUS YEAR QUESTION PAPERS (1998-2023)","98.48 MB"],
+            [1450,"The 48 Laws Of Power Summary","0.1 MB"],
+            [1455,"HCV VOLUME 1 2026","172.09 MB"],
+            [1456,"HCV VOLUME 2 ( 2026 )","177.82 MB"],
+            [1459,"Physics Hack 6th Edition - Parth Goyal","20.1 MB"],
+            [1461,"Sameer Bansal Calculus GRB BOOKS Blunt Library","114.62 MB"],
+            [1462,"Bharat Panchal CHEMISTRY Premium Notes","76.44 MB"],
+            [1477,"MathonGo PYQ Book (JEE Main 2025 - 2019) - Mathematics","58.38 MB"],
+            [1478,"MathonGo PYQ Book (JEE Main 2025 - 2019) - Physics","99.02 MB"],
+            [1479,"MathonGo PYQ Book (JEE Main 2025 - 2019) - Chemistry","141.61 MB"],
+            [1480,"CLASS 12 PHYSICS ALLEN MODULES (1)","35.44 MB"],
+            [1481,"ALLEN MATH MODULE 2026","100.08 MB"],
+            [1482,"ALLEN BOTANY MODULES 2026- THEORY (1)","30.03 MB"],
+            [1483,"ALLEN BOTANY MODULES 2026- EXERCISE","11.09 MB"]
+        ];
+
+        // Category Definitions & Visual Accent Styles (Red & Light Blue Palette)
+        const CATEGORIES = [
+            { id: 'all', label: 'All Books', badgeClass: 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/25', bar: 'from-red-500 to-sky-400' },
+            { id: 'jee', label: 'JEE', badgeClass: 'bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-400/25', bar: 'from-sky-400 to-blue-500' },
+            { id: 'neet', label: 'NEET', badgeClass: 'bg-red-500/10 text-red-700 dark:text-red-300 border-red-500/25', bar: 'from-red-500 to-rose-400' },
+            { id: 'class10', label: 'Class 10', badgeClass: 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/25', bar: 'from-rose-500 to-sky-400' },
+            { id: 'class11_12', label: 'Class 11 & 12', badgeClass: 'bg-sky-400/15 text-sky-700 dark:text-sky-300 border-sky-400/30', bar: 'from-sky-400 to-indigo-400' },
+            { id: 'govt', label: 'UPSC / SSC / Govt', badgeClass: 'bg-red-600/10 text-red-700 dark:text-red-300 border-red-500/30', bar: 'from-red-600 to-orange-500' },
+            { id: 'notes', label: 'Notes & Formulas', badgeClass: 'bg-cyan-500/10 text-cyan-700 dark:text-sky-300 border-sky-400/25', bar: 'from-sky-400 to-red-400' }
+        ];
+
+        // Application State
+        const state = {
+            allBooks: [],
+            filteredBooks: [],
+            renderedCount: 0,
+            chunkSize: 60,
+            searchQuery: '',
+            activeCategory: 'all',
+            activeSize: 'all',
+            sortBy: 'default',
+            viewMode: 'grid', // 'grid' | 'list'
+            showSavedOnly: false,
+            savedIds: new Set(),
+            autoLoad: true,
+            activePreviewBook: null
+        };
+
+        // Cached DOM Elements
+        const els = {
+            booksContainer: document.getElementById('booksContainer'),
+            statTotalBooks: document.getElementById('statTotalBooks'),
+            statFilteredBooks: document.getElementById('statFilteredBooks'),
+            statSourceHint: document.getElementById('statSourceHint'),
+            showingStatus: document.getElementById('showingStatus'),
+            searchInput: document.getElementById('searchInput'),
+            clearSearchBtn: document.getElementById('clearSearchBtn'),
+            categoryFilters: document.getElementById('categoryFilters'),
+            sizeFilters: document.getElementById('sizeFilters'),
+            sortSelect: document.getElementById('sortSelect'),
+            chunkSelect: document.getElementById('chunkSelect'),
+            gridViewBtn: document.getElementById('gridViewBtn'),
+            listViewBtn: document.getElementById('listViewBtn'),
+            loader: document.getElementById('loader'),
+            emptyState: document.getElementById('emptyState'),
+            resetFiltersBtn: document.getElementById('resetFiltersBtn'),
+            loadMoreWrapper: document.getElementById('loadMoreWrapper'),
+            loadMoreBtn: document.getElementById('loadMoreBtn'),
+            loadMoreText: document.getElementById('loadMoreText'),
+            remainingHint: document.getElementById('remainingHint'),
+            progressBarFill: document.getElementById('progressBarFill'),
+            autoLoadToggle: document.getElementById('autoLoadToggle'),
+            endOfListBanner: document.getElementById('endOfListBanner'),
+            scrollSentinel: document.getElementById('scrollSentinel'),
+            savedToggleBtn: document.getElementById('savedToggleBtn'),
+            savedCountBadge: document.getElementById('savedCountBadge'),
+            themeToggleBtn: document.getElementById('themeToggleBtn'),
+            backToTopBtn: document.getElementById('backToTopBtn'),
+            // Live Status & Refresh Controls
+            heroRefreshBtn: document.getElementById('heroRefreshBtn'),
+            refreshApiBtn: document.getElementById('refreshApiBtn'),
+            apiStatusDot: document.getElementById('apiStatusDot'),
+            apiStatusLabel: document.getElementById('apiStatusLabel'),
+            // Preview Modal
+            previewModal: document.getElementById('previewModal'),
+            closePreviewModalBtn: document.getElementById('closePreviewModalBtn'),
+            previewAccentBar: document.getElementById('previewAccentBar'),
+            previewBadges: document.getElementById('previewBadges'),
+            previewTitle: document.getElementById('previewTitle'),
+            previewSize: document.getElementById('previewSize'),
+            previewId: document.getElementById('previewId'),
+            previewDownloadLink: document.getElementById('previewDownloadLink'),
+            previewCopyBtn: document.getElementById('previewCopyBtn'),
+            // Toast
+            toast: document.getElementById('toast'),
+            toastMessage: document.getElementById('toastMessage')
+        };
+
+        let toastTimer = null;
+
+        /**
+         * Displays a smooth toast message without using alert().
+         */
+        function showToast(msg) {
+            els.toastMessage.textContent = msg;
+            els.toast.classList.remove('opacity-0', 'translate-y-4');
+            els.toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                els.toast.classList.add('opacity-0', 'translate-y-4');
+                els.toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2800);
+        }
+
+        /**
+         * Safe copy-to-clipboard using document.execCommand('copy') for iframe/local compatibility.
+         */
+        function copyToClipboard(text) {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.left = '-9999px';
+                document.body.appendChild(ta);
+                ta.select();
+                const ok = document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast(ok ? 'Telegram book link copied!' : 'Could not copy link.');
+            } catch (err) {
+                showToast('Could not copy link.');
+            }
+        }
+
+        /**
+         * HTML escape utility to prevent XSS from external catalog titles.
+         */
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        /**
+         * Parses file size string ("94.6 MB", "1.2 GB", "420 KB") to numeric MB.
+         */
+        function parseSizeMB(sizeStr) {
+            if (!sizeStr) return 0;
+            const match = String(sizeStr).match(/([\d.]+)\s*(GB|MB|KB)?/i);
+            if (!match) return 0;
+            const value = parseFloat(match[1]) || 0;
+            const unit = (match[2] || 'MB').toUpperCase();
+            if (unit === 'GB') return value * 1024;
+            if (unit === 'KB') return value / 1024;
+            return value;
+        }
+
+        /**
+         * Classifies a book title into one or more categories for fast filtering & visual color accents.
+         */
+        function detectCategories(title) {
+            const t = title.toLowerCase();
+            const matched = [];
+            if (/\b(jee|cengage|irodov|hc verma|hcv|black book|vikas gupta|sl loney|anurag mishra|mathongo|sameer bansal|himanshu pandey|n awasthi|ms chouhan|vk jaiswal|eajee|eduniti|physics galaxy|prayas|lakshay|arjuna jee|skc|allen)\b/.test(t)) matched.push('jee');
+            if (/\b(neet|biology|botany|zoology|med easy|aakash|biohack|yakeen|ncert punch|fingertips|errorless|dc pandey|mr sir|anand mani)\b/.test(t)) matched.push('neet');
+            if (/\b(class[\s-]*10|10th|sqp|educart|halwa|endgame|prashant kirad|sst|hindi a|hindi b|first flight|footprints|padhle akshay|s\.?\s*chand|qcb)\b/.test(t)) matched.push('class10');
+            if (/\b(class[\s-]*11|class[\s-]*12|11th|12th|xi\b|xii\b|sl arora|rd sharma|pradeep|ncert|political|history|economics|sociology|psychology|xam\s*idea|catalyst)\b/.test(t)) matched.push('class11_12');
+            if (/\b(upsc|ssc|upp|upsssc|uppsc|rrb|bpsc|gate|nda|cds|afcat|ias|pcs|constable|police|epfo|bank po|cat|san[hi]ta|adhiniyam|gk|general studies|general science|cuet)\b/.test(t)) matched.push('govt');
+            if (/\b(note|notes|formula|cheat sheet|chit|mindmap|handbook|crux|short notes|revision|flashcard|summary|tricks|derivation|map work)\b/.test(t)) matched.push('notes');
+            return matched;
+        }
+
+        /**
+         * Normalizes the live API JSON response into unified Book objects.
+         */
+        function normalizeBooks(rawPayload) {
+            let list = rawPayload;
+            if (rawPayload && !Array.isArray(rawPayload) && typeof rawPayload === 'object') {
+                list = rawPayload.books || rawPayload.data || rawPayload.items || rawPayload.result || Object.values(rawPayload).find(Array.isArray) || [];
+            }
+            if (!Array.isArray(list)) return [];
+
+            return list.map((item, index) => {
+                let id = '';
+                let title = 'Untitled Book';
+                let size = 'PDF';
+                let botLink = '';
+
+                if (Array.isArray(item)) {
+                    id = String(item[0] ?? (index + 1));
+                    title = String(item[1] || 'Untitled Book').trim();
+                    size = String(item[2] || 'PDF').trim();
+                    botLink = item[3] ? String(item[3]).trim() : `${BOT_BASE_URL}${encodeURIComponent(id)}`;
+                } else if (item && typeof item === 'object') {
+                    title = String(item.book_name ?? item.title ?? item.name ?? item.file_name ?? 'Untitled Book').trim();
+                    size = String(item.size ?? item.file_size ?? 'PDF').trim();
+                    botLink = String(item.bot_link ?? item.link ?? item.url ?? '').trim();
+
+                    let rawId = item.id ?? item.book_id ?? item.msg_id ?? '';
+                    if (!rawId && botLink) {
+                        const idMatch = botLink.match(/book_(\w+)/i);
+                        if (idMatch) rawId = idMatch[1];
+                    }
+                    id = String(rawId || (index + 1));
+                    if (!botLink) {
+                        botLink = `${BOT_BASE_URL}${encodeURIComponent(id)}`;
+                    }
+                }
+
+                const categories = detectCategories(title);
+                const primaryCategory = categories[0] || 'all';
+                return {
+                    id,
+                    title,
+                    size,
+                    sizeMB: parseSizeMB(size),
+                    botLink,
+                    categories,
+                    primaryCategory,
+                    searchKey: `${title} ${size} ${id}`.toLowerCase()
+                };
+            }).filter(b => b.title && b.title.length > 0);
+        }
+
+        /**
+         * Updates the top live status pill and hero telemetry label.
+         */
+        function updateLiveStatusUI(isLive, count) {
+            els.apiStatusDot.className = 'w-2 h-2 rounded-full';
+            if (isLive) {
+                els.apiStatusDot.classList.add('bg-sky-400');
+                els.apiStatusLabel.textContent = `Live • ${count.toLocaleString()}`;
+                els.statSourceHint.textContent = 'Live API Active';
+                els.statSourceHint.className = 'mt-1 text-[11px] text-sky-500 dark:text-sky-400 font-semibold truncate';
+            } else {
+                els.apiStatusDot.classList.add('bg-red-500');
+                els.apiStatusLabel.textContent = `Offline (${count.toLocaleString()})`;
+                els.statSourceHint.textContent = 'Offline Fallback Mode';
+                els.statSourceHint.className = 'mt-1 text-[11px] text-red-500 dark:text-red-400 font-semibold truncate';
+            }
+        }
+
+        /**
+         * Directly fetches the complete live catalog from https://books.studybeepro.site/api.php
+         */
+        async function fetchLiveCatalog(showFeedback = false) {
+            els.loader.classList.remove('hidden');
+            els.booksContainer.classList.add('opacity-40');
+
+            try {
+                const requestUrl = `${LIVE_API_URL}?nocache=${Date.now()}`;
+                const response = await fetch(requestUrl, { cache: 'no-store' });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const data = await response.json();
+                const normalized = normalizeBooks(data);
+
+                if (normalized.length === 0) {
+                    throw new Error('Catalog returned 0 books');
+                }
+
+                state.allBooks = normalized;
+                updateLiveStatusUI(true, normalized.length);
+
+                els.loader.classList.add('hidden');
+                els.booksContainer.classList.remove('opacity-40');
+                rebuildCategoryPills();
+                applyFiltersAndRender();
+
+                if (showFeedback) {
+                    showToast(`Refreshed ${normalized.length.toLocaleString()} live books!`);
+                }
+            } catch (err) {
+                els.loader.classList.add('hidden');
+                els.booksContainer.classList.remove('opacity-40');
+
+                if (state.allBooks.length === 0) {
+                    state.allBooks = normalizeBooks(EMBEDDED_BOOKS_RAW);
+                }
+
+                updateLiveStatusUI(false, state.allBooks.length);
+                rebuildCategoryPills();
+                applyFiltersAndRender();
+
+                if (showFeedback) {
+                    showToast(`Live server unreachable (${err.message}). Showing offline catalog.`);
+                }
+            }
+        }
+
+        /**
+         * Builds the interactive category filter bar with live item counts for each category.
+         */
+        function rebuildCategoryPills() {
+            const counts = { all: state.allBooks.length };
+            CATEGORIES.forEach(c => { if (c.id !== 'all') counts[c.id] = 0; });
+
+            for (let i = 0; i < state.allBooks.length; i++) {
+                const cats = state.allBooks[i].categories;
+                for (let j = 0; j < cats.length; j++) {
+                    counts[cats[j]] = (counts[cats[j]] || 0) + 1;
+                }
+            }
+
+            els.categoryFilters.innerHTML = CATEGORIES.map(cat => {
+                const isActive = state.activeCategory === cat.id;
+                const count = counts[cat.id] || 0;
+                const activeClasses = isActive
+                    ? 'bg-gradient-to-r from-red-500 to-sky-500 text-white border-transparent shadow-md shadow-red-500/20'
+                    : 'bg-white dark:bg-panel text-slate-700 dark:text-slate-300 border-slate-200 dark:border-white/10 hover:border-red-500/50';
+                const badgeClasses = isActive
+                    ? 'bg-white/20 text-white'
+                    : 'bg-slate-100 dark:bg-midnight text-slate-500 dark:text-slate-400';
+
+                return `
+                    <button type="button" data-category="${cat.id}" class="cat-btn shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold border transition-all ${activeClasses}">
+                        <span>${cat.label}</span>
+                        <span class="px-1.5 py-0.5 rounded-md font-mono text-[10px] ${badgeClasses}">${count.toLocaleString()}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        /**
+         * Applies search, category, file size, saved toggle, and sorting, then renders first chunk.
+         */
+        function applyFiltersAndRender() {
+            const q = state.searchQuery.trim().toLowerCase();
+            const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
+
+            let results = state.allBooks.filter(book => {
+                if (state.showSavedOnly && !state.savedIds.has(book.id)) return false;
+                if (state.activeCategory !== 'all' && !book.categories.includes(state.activeCategory)) return false;
+
+                if (state.activeSize === 'small' && book.sizeMB >= 15) return false;
+                if (state.activeSize === 'medium' && (book.sizeMB < 15 || book.sizeMB > 100)) return false;
+                if (state.activeSize === 'large' && book.sizeMB <= 100) return false;
+
+                if (tokens.length > 0) {
+                    for (let i = 0; i < tokens.length; i++) {
+                        if (!book.searchKey.includes(tokens[i])) return false;
+                    }
+                }
+                return true;
+            });
+
+            if (state.sortBy === 'az') {
+                results = [...results].sort((a, b) => a.title.localeCompare(b.title));
+            } else if (state.sortBy === 'za') {
+                results = [...results].sort((a, b) => b.title.localeCompare(a.title));
+            } else if (state.sortBy === 'size-asc') {
+                results = [...results].sort((a, b) => a.sizeMB - b.sizeMB);
+            } else if (state.sortBy === 'size-desc') {
+                results = [...results].sort((a, b) => b.sizeMB - a.sizeMB);
+            }
+
+            state.filteredBooks = results;
+            state.renderedCount = 0;
+            els.booksContainer.innerHTML = '';
+
+            if (state.viewMode === 'list') {
+                els.booksContainer.className = 'flex flex-col gap-2.5';
+            } else {
+                els.booksContainer.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5';
+            }
+
+            els.statTotalBooks.textContent = state.allBooks.length.toLocaleString();
+            els.statFilteredBooks.textContent = results.length.toLocaleString();
+
+            if (results.length === 0) {
+                els.emptyState.classList.remove('hidden');
+                els.loadMoreWrapper.classList.add('hidden');
+                els.endOfListBanner.classList.add('hidden');
+                updateShowingStatus();
+                return;
+            }
+
+            els.emptyState.classList.add('hidden');
+            renderNextChunk();
+        }
+
+        /**
+         * Helper to get category visual metadata for a book.
+         */
+        function getCategoryMeta(catId) {
+            return CATEGORIES.find(c => c.id === catId) || CATEGORIES[0];
+        }
+
+        /**
+         * Renders the next batch (default 60 books) smoothly using DocumentFragment.
+         */
+        function renderNextChunk() {
+            const total = state.filteredBooks.length;
+            if (state.renderedCount >= total) {
+                updatePaginationUI();
+                return;
+            }
+
+            const start = state.renderedCount;
+            const end = Math.min(start + state.chunkSize, total);
+            const fragment = document.createDocumentFragment();
+
+            for (let i = start; i < end; i++) {
+                const book = state.filteredBooks[i];
+                const isSaved = state.savedIds.has(book.id);
+                const catMeta = getCategoryMeta(book.primaryCategory);
+                const safeTitle = escapeHtml(book.title);
+                const safeSize = escapeHtml(book.size);
+                const safeId = escapeHtml(book.id);
+                const safeLink = escapeHtml(book.botLink);
+
+                const el = document.createElement('article');
+
+                if (state.viewMode === 'list') {
+                    // Compact High-Density List Row
+                    el.className = 'group rounded-2xl bg-white dark:bg-panel border border-slate-200/90 dark:border-white/10 hover:border-red-500/60 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm hover:shadow-md transition-all animate-card-enter';
+                    el.innerHTML = `
+                        <div class="flex items-center gap-3 min-w-0 flex-1">
+                            <span class="w-1.5 h-10 rounded-full bg-gradient-to-b ${catMeta.bar} shrink-0"></span>
+                            <div class="min-w-0 flex-1">
+                                <button type="button" data-preview-index="${i}" class="preview-trigger text-left font-semibold text-sm text-slate-900 dark:text-slate-100 hover:text-sky-500 dark:hover:text-sky-400 line-clamp-2 transition-colors">
+                                    ${safeTitle}
+                                </button>
+                                <div class="mt-1 flex flex-wrap items-center gap-2 text-[11px]">
+                                    <span class="px-2 py-0.5 rounded-md border font-semibold ${catMeta.badgeClass}">${catMeta.label === 'All Books' ? 'General' : catMeta.label}</span>
+                                    <span class="font-mono text-slate-500 dark:text-slate-400">${safeSize}</span>
+                                    <span class="font-mono text-slate-400 dark:text-slate-500">#${safeId}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0 justify-end">
+                            <button type="button" data-bookmark-id="${safeId}" aria-label="Bookmark" class="bookmark-toggle w-9 h-9 rounded-xl border flex items-center justify-center transition-colors ${isSaved ? 'bg-red-500/15 border-red-500/50 text-red-500' : 'bg-slate-50 dark:bg-midnight border-slate-200 dark:border-white/10 text-slate-400 hover:text-red-500 hover:border-red-500/40'}">
+                                <svg class="w-4 h-4" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path>
+                                </svg>
+                            </button>
+                            <a href="${safeLink}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 dark:bg-red-500 hover:bg-gradient-to-r hover:from-red-500 hover:to-sky-500 text-white font-bold text-xs transition-all">
+                                <span>Get Book</span>
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                                </svg>
+                            </a>
+                        </div>
+                    `;
+                } else {
+                    // Rich Neo-Editorial Bento Card
+                    el.className = 'group relative rounded-2xl bg-white dark:bg-panel border border-slate-200/90 dark:border-white/10 hover:border-red-500/60 shadow-sm hover:shadow-xl hover:shadow-red-500/10 hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between overflow-hidden animate-card-enter';
+                    el.innerHTML = `
+                        <div class="h-1.5 w-full bg-gradient-to-r ${catMeta.bar}"></div>
+                        <div class="p-5 flex-1 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-3">
+                                    <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold border ${catMeta.badgeClass}">
+                                        ${catMeta.label === 'All Books' ? 'Resource' : catMeta.label}
+                                    </span>
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-midnight border border-slate-200 dark:border-white/10 font-mono text-[11px] font-medium text-slate-600 dark:text-slate-400">${safeSize}</span>
+                                        <button type="button" data-bookmark-id="${safeId}" aria-label="Bookmark" class="bookmark-toggle w-7 h-7 rounded-lg border flex items-center justify-center transition-colors ${isSaved ? 'bg-red-500/15 border-red-500/50 text-red-500' : 'bg-slate-50 dark:bg-midnight border-slate-200 dark:border-white/10 text-slate-400 hover:text-red-500 hover:border-red-500/40'}">
+                                            <svg class="w-3.5 h-3.5" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <button type="button" data-preview-index="${i}" class="preview-trigger text-left w-full focus:outline-none">
+                                    <h3 class="font-semibold text-[15px] text-slate-900 dark:text-slate-100 group-hover:text-sky-500 dark:group-hover:text-sky-400 leading-snug line-clamp-3 transition-colors" title="${safeTitle}">
+                                        ${safeTitle}
+                                    </h3>
+                                </button>
+                            </div>
+
+                            <div class="mt-5 pt-3.5 border-t border-slate-100 dark:border-white/10 flex items-center gap-2">
+                                <a href="${safeLink}" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-3.5 rounded-xl bg-slate-900 dark:bg-panelSoft group-hover:bg-gradient-to-r group-hover:from-red-500 group-hover:to-sky-500 text-white font-bold text-xs transition-all duration-200">
+                                    <span>Get Book</span>
+                                    <svg class="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                                    </svg>
+                                </a>
+                                <button type="button" data-preview-index="${i}" aria-label="Quick preview" title="Quick Details" class="preview-trigger w-9 h-9 rounded-xl bg-slate-100 dark:bg-midnight border border-slate-200 dark:border-white/10 hover:border-sky-400/60 text-slate-500 dark:text-slate-400 hover:text-sky-400 flex items-center justify-center transition-colors shrink-0">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                fragment.appendChild(el);
+            }
+
+            els.booksContainer.appendChild(fragment);
+            state.renderedCount = end;
+
+            updateShowingStatus();
+            updatePaginationUI();
+        }
+
+        /**
+         * Updates "Showing X of Y" label.
+         */
+        function updateShowingStatus() {
+            const shown = state.renderedCount.toLocaleString();
+            const total = state.filteredBooks.length.toLocaleString();
+            els.showingStatus.textContent = `Showing ${shown} of ${total} ${state.showSavedOnly ? 'saved' : 'books'}`;
+        }
+
+        /**
+         * Updates progress bar, Load More button, and End Banner.
+         */
+        function updatePaginationUI() {
+            const total = state.filteredBooks.length;
+            const remaining = total - state.renderedCount;
+            const pct = total > 0 ? Math.min(100, Math.round((state.renderedCount / total) * 100)) : 0;
+            els.progressBarFill.style.width = `${pct}%`;
+
+            if (remaining > 0) {
+                const nextCount = Math.min(state.chunkSize, remaining);
+                els.loadMoreText.textContent = `Load ${nextCount} More Books`;
+                els.remainingHint.textContent = `${remaining.toLocaleString()} remaining`;
+                els.loadMoreWrapper.classList.remove('hidden');
+                els.endOfListBanner.classList.add('hidden');
+            } else {
+                els.loadMoreWrapper.classList.add('hidden');
+                if (total > 0) {
+                    els.endOfListBanner.classList.remove('hidden');
+                }
+            }
+        }
+
+        /**
+         * Opens the interactive Book Quick-Preview Modal.
+         */
+        function openPreviewModal(book) {
+            state.activePreviewBook = book;
+            const primaryMeta = getCategoryMeta(book.primaryCategory);
+            els.previewAccentBar.className = `h-2 w-full bg-gradient-to-r ${primaryMeta.bar}`;
+            els.previewTitle.textContent = book.title;
+            els.previewSize.textContent = book.size;
+            els.previewId.textContent = `#${book.id}`;
+            els.previewDownloadLink.href = book.botLink;
+
+            const cats = book.categories.length > 0 ? book.categories : ['all'];
+            els.previewBadges.innerHTML = cats.map(cid => {
+                const m = getCategoryMeta(cid);
+                return `<span class="px-2.5 py-0.5 rounded-lg text-xs font-bold border ${m.badgeClass}">${m.label === 'All Books' ? 'Study Material' : m.label}</span>`;
+            }).join('');
+
+            els.previewModal.classList.remove('hidden');
+            els.previewModal.classList.add('flex');
+        }
+
+        function closePreviewModal() {
+            els.previewModal.classList.add('hidden');
+            els.previewModal.classList.remove('flex');
+            state.activePreviewBook = null;
+        }
+
+        /**
+         * Theme & LocalStorage Persistence Helpers
+         */
+        function loadPreferences() {
+            try {
+                const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+                if (savedTheme === 'light') {
+                    document.documentElement.classList.remove('dark');
+                } else {
+                    document.documentElement.classList.add('dark');
+                }
+
+                const savedView = localStorage.getItem(STORAGE_KEYS.VIEW_MODE);
+                if (savedView === 'list' || savedView === 'grid') {
+                    state.viewMode = savedView;
+                }
+
+                const rawSaved = localStorage.getItem(STORAGE_KEYS.SAVED);
+                if (rawSaved) {
+                    const arr = JSON.parse(rawSaved);
+                    if (Array.isArray(arr)) state.savedIds = new Set(arr.map(String));
+                }
+            } catch (e) {}
+
+            updateSavedUI();
+            updateViewModeButtons();
+        }
+
+        function updateSavedUI() {
+            els.savedCountBadge.textContent = state.savedIds.size;
+            if (state.showSavedOnly) {
+                els.savedToggleBtn.classList.add('border-red-500', 'bg-red-500/15', 'text-red-500', 'dark:text-red-400');
+            } else {
+                els.savedToggleBtn.classList.remove('border-red-500', 'bg-red-500/15', 'text-red-500', 'dark:text-red-400');
+            }
+        }
+
+        function updateViewModeButtons() {
+            if (state.viewMode === 'grid') {
+                els.gridViewBtn.className = 'p-1.5 rounded-lg bg-red-500 text-white transition-all';
+                els.listViewBtn.className = 'p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all';
+            } else {
+                els.listViewBtn.className = 'p-1.5 rounded-lg bg-red-500 text-white transition-all';
+                els.gridViewBtn.className = 'p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all';
+            }
+        }
+
+        /**
+         * Infinite Scroll Observer
+         */
+        function setupInfiniteScroll() {
+            if (!('IntersectionObserver' in window)) return;
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting && state.autoLoad && state.renderedCount < state.filteredBooks.length) {
+                        renderNextChunk();
+                    }
+                });
+            }, { rootMargin: '320px 0px' });
+            observer.observe(els.scrollSentinel);
+        }
+
+        /**
+         * Event Wiring
+         */
+        let debounceTimer = null;
+        els.searchInput.addEventListener('input', (e) => {
+            state.searchQuery = e.target.value;
+            els.clearSearchBtn.classList.toggle('hidden', state.searchQuery.length === 0);
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(applyFiltersAndRender, 130);
+        });
+
+        els.clearSearchBtn.addEventListener('click', () => {
+            els.searchInput.value = '';
+            state.searchQuery = '';
+            els.clearSearchBtn.classList.add('hidden');
+            els.searchInput.focus();
+            applyFiltersAndRender();
+        });
+
+        // Quick trending chips
+        document.querySelectorAll('.quick-chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+                const term = chip.dataset.quickSearch;
+                els.searchInput.value = term;
+                state.searchQuery = term;
+                els.clearSearchBtn.classList.remove('hidden');
+                applyFiltersAndRender();
+            });
+        });
+
+        // Keyboard shortcuts: '/' focuses search, 'Escape' closes preview modal
+        document.addEventListener('keydown', (e) => {
+            if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'SELECT') {
+                e.preventDefault();
+                els.searchInput.focus();
+            } else if (e.key === 'Escape') {
+                closePreviewModal();
+            }
+        });
+
+        // Category pills click delegation
+        els.categoryFilters.addEventListener('click', (e) => {
+            const btn = e.target.closest('.cat-btn');
+            if (!btn) return;
+            state.activeCategory = btn.dataset.category;
+            rebuildCategoryPills();
+            applyFiltersAndRender();
+        });
+
+        // Size filter pills
+        els.sizeFilters.addEventListener('click', (e) => {
+            const btn = e.target.closest('.size-btn');
+            if (!btn) return;
+            state.activeSize = btn.dataset.size;
+            els.sizeFilters.querySelectorAll('.size-btn').forEach(b => {
+                b.className = b === btn
+                    ? 'size-btn px-2.5 py-1.5 rounded-lg bg-red-500 text-white transition-all'
+                    : 'size-btn px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all';
+            });
+            applyFiltersAndRender();
+        });
+
+        // Sort, Chunk Size, Auto-load
+        els.sortSelect.addEventListener('change', (e) => {
+            state.sortBy = e.target.value;
+            applyFiltersAndRender();
+        });
+
+        els.chunkSelect.addEventListener('change', (e) => {
+            state.chunkSize = parseInt(e.target.value, 10) || 60;
+            updatePaginationUI();
+            showToast(`Chunk size set to ${state.chunkSize} books per batch`);
+        });
+
+        els.autoLoadToggle.addEventListener('change', (e) => {
+            state.autoLoad = e.target.checked;
+        });
+
+        els.loadMoreBtn.addEventListener('click', renderNextChunk);
+
+        // View Mode Switcher
+        els.gridViewBtn.addEventListener('click', () => {
+            if (state.viewMode === 'grid') return;
+            state.viewMode = 'grid';
+            try { localStorage.setItem(STORAGE_KEYS.VIEW_MODE, 'grid'); } catch (e) {}
+            updateViewModeButtons();
+            applyFiltersAndRender();
+        });
+
+        els.listViewBtn.addEventListener('click', () => {
+            if (state.viewMode === 'list') return;
+            state.viewMode = 'list';
+            try { localStorage.setItem(STORAGE_KEYS.VIEW_MODE, 'list'); } catch (e) {}
+            updateViewModeButtons();
+            applyFiltersAndRender();
+        });
+
+        // Book Container Delegation (Bookmark & Quick Preview)
+        els.booksContainer.addEventListener('click', (e) => {
+            const bookmarkBtn = e.target.closest('.bookmark-toggle');
+            if (bookmarkBtn) {
+                const id = bookmarkBtn.dataset.bookmarkId;
+                if (!id) return;
+                if (state.savedIds.has(id)) {
+                    state.savedIds.delete(id);
+                    bookmarkBtn.classList.remove('bg-red-500/15', 'border-red-500/50', 'text-red-500');
+                    bookmarkBtn.classList.add('bg-slate-50', 'dark:bg-midnight', 'border-slate-200', 'dark:border-white/10', 'text-slate-400');
+                    bookmarkBtn.querySelector('svg').setAttribute('fill', 'none');
+                    showToast('Removed from Saved');
+                    if (state.showSavedOnly) applyFiltersAndRender();
+                } else {
+                    state.savedIds.add(id);
+                    bookmarkBtn.classList.add('bg-red-500/15', 'border-red-500/50', 'text-red-500');
+                    bookmarkBtn.classList.remove('bg-slate-50', 'dark:bg-midnight', 'border-slate-200', 'dark:border-white/10', 'text-slate-400');
+                    bookmarkBtn.querySelector('svg').setAttribute('fill', 'currentColor');
+                    showToast('Saved to bookmarks');
+                }
+                try { localStorage.setItem(STORAGE_KEYS.SAVED, JSON.stringify(Array.from(state.savedIds))); } catch (err) {}
+                updateSavedUI();
+                return;
+            }
+
+            const previewBtn = e.target.closest('.preview-trigger');
+            if (previewBtn) {
+                const idx = parseInt(previewBtn.dataset.previewIndex, 10);
+                const book = state.filteredBooks[idx];
+                if (book) openPreviewModal(book);
+            }
+        });
+
+        // Saved Toggle
+        els.savedToggleBtn.addEventListener('click', () => {
+            state.showSavedOnly = !state.showSavedOnly;
+            updateSavedUI();
+            applyFiltersAndRender();
+        });
+
+        // Theme Switcher
+        els.themeToggleBtn.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            try { localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light'); } catch (e) {}
+        });
+
+        // Reset Filters
+        els.resetFiltersBtn.addEventListener('click', () => {
+            state.searchQuery = '';
+            state.activeCategory = 'all';
+            state.activeSize = 'all';
+            state.sortBy = 'default';
+            state.showSavedOnly = false;
+            els.searchInput.value = '';
+            els.clearSearchBtn.classList.add('hidden');
+            els.sortSelect.value = 'default';
+            els.sizeFilters.querySelectorAll('.size-btn').forEach(b => {
+                b.className = b.dataset.size === 'all'
+                    ? 'size-btn px-2.5 py-1.5 rounded-lg bg-red-500 text-white transition-all'
+                    : 'size-btn px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all';
+            });
+            updateSavedUI();
+            rebuildCategoryPills();
+            applyFiltersAndRender();
+        });
+
+        // Preview Modal Controls
+        els.closePreviewModalBtn.addEventListener('click', closePreviewModal);
+        els.previewModal.addEventListener('click', (e) => {
+            if (e.target === els.previewModal) closePreviewModal();
+        });
+        els.previewCopyBtn.addEventListener('click', () => {
+            if (state.activePreviewBook) copyToClipboard(state.activePreviewBook.botLink);
+        });
+
+        // Refresh Live Catalog Buttons
+        els.heroRefreshBtn.addEventListener('click', () => fetchLiveCatalog(true));
+        els.refreshApiBtn.addEventListener('click', () => fetchLiveCatalog(true));
+
+        // Back to top button
+        window.addEventListener('scroll', () => {
+            els.backToTopBtn.classList.toggle('hidden', window.scrollY < 450);
+        }, { passive: true });
+        els.backToTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+        // Boot Application on Window Load
+        window.addEventListener('load', () => {
+            loadPreferences();
+            setupInfiniteScroll();
+            fetchLiveCatalog(false);
+        });
+    </script>
+</body>
+</html>
